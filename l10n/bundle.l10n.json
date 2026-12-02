@@ -9,6 +9,7 @@
   "pushing": "Pushing...",
   "pushFailed": "Push failed: {0}",
   "checkedOut": "Checked out {0}",
+  "branchUpstreamGone": "Missing upstream: {0} was deleted from the remote",
   "commitAmended": "Last commit amended",
   "commitAmendedAndPushed": "Last commit amended and pushed",
   "pushAfterAmendFailed": "Amend succeeded, but the follow-up push failed: {0}",

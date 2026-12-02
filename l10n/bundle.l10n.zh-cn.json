@@ -9,6 +9,7 @@
   "pushing": "正在推送...",
   "pushFailed": "推送失败：{0}",
   "checkedOut": "已检出 {0}",
+  "branchUpstreamGone": "缺少 upstream：{0} 已从远程删除",
   "commitAmended": "已修正上一次提交",
   "commitAmendedAndPushed": "已修正上一次提交并完成 push",
   "pushAfterAmendFailed": "修正成功，但后续 push 失败：{0}",

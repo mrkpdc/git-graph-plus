@@ -418,3 +418,23 @@ describe('CommitGraph signature icon', () => {
     uiStore.exitMultiSelect();
   });
 });
+
+describe('CommitGraph upstream-gone badges', () => {
+  it('marks local branches whose upstream was deleted on the remote', async () => {
+    const head = makeCommit('h1', 'main tip');
+    head.refs = [{ type: 'head', name: 'main' }, { type: 'remote-branch', name: 'main', remote: 'origin' }];
+    const feat = makeCommit('h2', 'feature work', ['h1']);
+    feat.refs = [{ type: 'branch', name: 'feature/merged' }];
+    commitStore.setData(makeGraphData([feat, head]));
+    branchStore.branches = [
+      { name: 'main', current: true, ahead: 0, behind: 0, hash: 'h1', upstream: 'origin/main' },
+      { name: 'feature/merged', current: false, ahead: 0, behind: 0, hash: 'h2', upstream: 'origin/feature/merged', upstreamGone: true },
+    ];
+    const { container } = render(CommitGraph, {});
+    await tick();
+    const badgeFor = (name: string) => Array.from(container.querySelectorAll<HTMLElement>('.ref-badge'))
+      .find(el => (el.textContent ?? '').trim() === name);
+    expect(badgeFor('feature/merged')?.classList.contains('badge-upstream-gone')).toBe(true);
+    expect(badgeFor('main')?.classList.contains('badge-upstream-gone')).toBe(false);
+  });
+});

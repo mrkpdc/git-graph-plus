@@ -1529,6 +1529,7 @@
                     return commit.refs.some(r => r.type === 'remote-branch' && `${r.remote}/${r.name}` === localInfo.upstream);
                   })()}
                   {@const trackedUpstream = (ref.type === 'branch' || ref.type === 'head') ? (localBranchMap.get(ref.name)?.upstream ?? null) : null}
+                  {@const upstreamGone = (ref.type === 'branch' || ref.type === 'head') && !!localBranchMap.get(ref.name)?.upstreamGone}
                   {@const isWtBranch = (ref.type === 'branch' || ref.type === 'head') && worktreeBranches.has(ref.name)}
                   {@const badgeColor = ref.type === 'tag' ? '#f0c040' : ref.type === 'stash' ? 'var(--text-secondary, #888)' : isWtBranch ? '#4caf50' : nodeColor}
                   {@const showCloudOnly = hasRemote && trackedUpstream && (remoteFilter.length === 0 || (remoteFilter.includes('local') && remoteFilter.includes(trackedUpstream.split('/')[0])))}
@@ -1560,6 +1561,7 @@
                     class:badge-fixed={ref.type === 'tag' || ref.type === 'stash' || isWtBranch}
                     class:badge-head={ref.type === 'head'}
                     class:badge-no-bar={showCloudOnly}
+                    class:badge-upstream-gone={upstreamGone}
                     draggable={ref.type === 'branch' || ref.type === 'head'}
                     class:drag-over={dragOverBranch === ref.name && (ref.type === 'branch' || ref.type === 'head')}
                     ondragstart={(e) => {
@@ -1576,7 +1578,7 @@
                     ondragleave={() => { if (dragOverBranch === ref.name) dragOverBranch = null; }}
                     ondrop={(e) => { if (ref.type === 'branch' || ref.type === 'head') onBranchDrop(e, ref.name); }}
                     ondragend={() => { dragSourceBranch = null; dragOverBranch = null; }}
-                    use:tooltip={t('graph.dblClickCheckout', { ref: ref.type === 'remote-branch' ? ref.remote + '/' + ref.name : ref.name })}
+                    use:tooltip={(upstreamGone ? t('graph.upstreamGone', { upstream: trackedUpstream ?? '' }) + ' · ' : '') + t('graph.dblClickCheckout', { ref: ref.type === 'remote-branch' ? ref.remote + '/' + ref.name : ref.name })}
                     ondblclick={(e) => {
                       e.stopPropagation();
                       if (ref.type === 'remote-branch') {
@@ -2405,6 +2407,26 @@
     background: transparent;
     color: #fff;
     border: 1px solid var(--badge-color);
+  }
+
+  /* Local branch whose upstream was deleted on the remote (git reports the
+     track as "gone", e.g. a feature branch after its MR was merged and the
+     remote branch removed). Red label + border, GitLens-style, using VS Code's
+     own "deleted" git decoration color so it follows the theme. Listed after
+     the light/high-contrast overrides and qualified with their body classes so
+     it out-ranks them. The current-branch badge keeps its normal text color
+     (red on its strong lane tint would be unreadable) and only gets the border. */
+  .ref-badge.badge-upstream-gone,
+  :global(body.vscode-light) .ref-badge.badge-upstream-gone,
+  :global(body.vscode-high-contrast) .ref-badge.badge-upstream-gone {
+    color: var(--vscode-gitDecoration-deletedResourceForeground, #c74e39);
+    border-color: var(--vscode-gitDecoration-deletedResourceForeground, #c74e39);
+  }
+  .ref-badge.badge-head.badge-upstream-gone {
+    color: #fff;
+  }
+  :global(body.vscode-light) .ref-badge.badge-head.badge-upstream-gone {
+    color: #000;
   }
 
   .badge-cloud-only {

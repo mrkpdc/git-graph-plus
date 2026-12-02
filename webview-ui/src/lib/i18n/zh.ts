@@ -126,6 +126,7 @@ export const zh: Record<string, string> = {
   'graph.sha': 'SHA',
   'graph.notPushed': '未推送',
   'graph.remoteOnly': '仅远程',
+  'graph.upstreamGone': '缺少 upstream：{upstream} 已从远程删除',
   'graph.amendRef': "修正 '{ref}'",
   'graph.stash': 'Stash 更改',
   'graph.amendCommit': 'Amend Commit',

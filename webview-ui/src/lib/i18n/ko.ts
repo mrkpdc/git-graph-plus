@@ -126,6 +126,7 @@ export const ko: Record<string, string> = {
   'graph.sha': 'SHA',
   'graph.notPushed': '푸시되지 않음',
   'graph.remoteOnly': '원격에만 존재',
+  'graph.upstreamGone': 'Upstream 없음: {upstream} 브랜치가 원격에서 삭제되었습니다',
   'graph.amendRef': "'{ref}'을(를) Amend",
   'graph.stash': '변경 사항 Stash',
   'graph.amendCommit': 'Amend Commit',

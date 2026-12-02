@@ -126,6 +126,7 @@ export const en: Record<string, string> = {
   'graph.sha': 'SHA',
   'graph.notPushed': 'Not pushed',
   'graph.remoteOnly': 'Remote only',
+  'graph.upstreamGone': 'Branch is missing upstream: {upstream} was deleted from the remote',
   'graph.amendRef': "Amend '{ref}'",
   'graph.stash': 'Stash Changes',
   'graph.amendCommit': 'Amend Commit',

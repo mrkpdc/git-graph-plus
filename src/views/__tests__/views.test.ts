@@ -12,7 +12,8 @@ vi.mock('vscode', () => {
     command?: { command: string; title: string; arguments?: unknown[] };
     constructor(public label: string, public collapsibleState: number) {}
   }
-  class ThemeIcon { constructor(public id: string) {} }
+  class ThemeIcon { constructor(public id: string, public color?: unknown) {} }
+  class ThemeColor { constructor(public id: string) {} }
   class EventEmitter {
     private listeners: Array<(arg: unknown) => void> = [];
     event = (cb: (arg: unknown) => void) => { this.listeners.push(cb); return { dispose: () => {} }; };
@@ -22,6 +23,7 @@ vi.mock('vscode', () => {
   return {
     TreeItem,
     ThemeIcon,
+    ThemeColor,
     EventEmitter,
     TreeItemCollapsibleState: { None: 0, Collapsed: 1, Expanded: 2 },
     commands: { executeCommand: vi.fn() },
@@ -94,6 +96,23 @@ describe('BranchesViewProvider', () => {
     expect(p.getCurrentItem()?.label).toBe('main');
     // setContext is pushed so the sidebar shows Push vs Publish correctly.
     expect(vscode.commands.executeCommand).toHaveBeenCalledWith('setContext', 'gitGraphPlus.currentBranchHasUpstream', true);
+  });
+
+  it('tints the icon red and explains it in the tooltip when the upstream is gone', async () => {
+    const svc = mockSvc({ branches: [
+      branch('feature', { upstream: 'origin/feature', upstreamGone: true }),
+      branch('main', { upstream: 'origin/main' }),
+    ] });
+    const items = await new BranchesViewProvider(svc).getChildren();
+    const main = items.find(i => i.label === 'main')!;
+    const feature = items.find(i => i.label === 'feature')!;
+    const icon = feature.iconPath as { id: string; color?: { id: string } };
+    expect(icon.id).toBe('git-branch');
+    expect(icon.color?.id).toBe('gitDecoration.deletedResourceForeground');
+    expect(feature.tooltip).toBe('feature → origin/feature\nbranchUpstreamGone');
+    // A normally tracked branch keeps the default icon color and tooltip.
+    expect((main.iconPath as { color?: unknown }).color).toBeUndefined();
+    expect(main.tooltip).toBe('main → origin/main');
   });
 
   it('excludes remote branches and returns [] on error', async () => {

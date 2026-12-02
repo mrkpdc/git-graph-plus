@@ -180,8 +180,13 @@ class BranchLeafItem extends vscode.TreeItem {
     super(displayName, vscode.TreeItemCollapsibleState.None);
 
     this.contextValue = branch.current ? 'branch-current' : 'branch';
-    this.iconPath = new vscode.ThemeIcon(branch.current ? 'check' : 'git-branch');
-
+    // A "gone" upstream (remote branch deleted, e.g. after its MR was merged)
+    // tints the icon with the theme's git "deleted" color, matching the red
+    // badge in the graph.
+    this.iconPath = new vscode.ThemeIcon(
+      branch.current ? 'check' : 'git-branch',
+      branch.upstreamGone ? new vscode.ThemeColor('gitDecoration.deletedResourceForeground') : undefined,
+    );
 
     if (branch.current) {
       this.description = 'current';
@@ -195,6 +200,9 @@ class BranchLeafItem extends vscode.TreeItem {
     }
 
     this.tooltip = `${branch.name}${branch.upstream ? ` → ${branch.upstream}` : ''}`;
+    if (branch.upstreamGone && branch.upstream) {
+      this.tooltip += '\n' + vscode.l10n.t('branchUpstreamGone', branch.upstream);
+    }
 
     this.command = {
       command: 'gitGraphPlus.showBranchMenu',
